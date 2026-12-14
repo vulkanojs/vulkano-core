@@ -4,6 +4,13 @@ All notable changes to `@vulkano/core` are documented here.
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-14
+
+### Fixed
+- **The 2.4.0 package shipped `coverage/`** (63 files, ~1.5 MB: an istanbul report with local
+  absolute paths, no secrets). `coverage/` is now in `.npmignore` and `.gitignore`. No code
+  changes from 2.4.0.
+
 ## [2.4.0] - 2026-12-14
 
 ### Changed

@@ -60,3 +60,6 @@ dwsync.xml
 #docker-compose.yml
 CLAUDE.md
 test/scaffold-output
+
+# Test coverage output
+coverage/

@@ -25,3 +25,6 @@ jest.config.js
 # Dev tooling config
 nodemon.json
 test/scaffold-output
+
+# Test coverage output
+coverage/
