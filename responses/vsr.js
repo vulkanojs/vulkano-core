@@ -9,8 +9,7 @@ module.exports = function VSRPromise(promiseToRun, httpStatusCode) {
   } = this;
 
   const {
-    res,
-    path
+    res
   } = req;
 
   let code = httpStatusCode || 200;
@@ -67,16 +66,19 @@ module.exports = function VSRPromise(promiseToRun, httpStatusCode) {
     })
     .catch( (e) => {
 
-      if (path) {
-        console.log('ERROR PATH', path);
-      }
-
-      if (!app.PRODUCTION) {
-        console.log(e);
-      }
-
       const message = (e.message !== undefined && typeof e.message !== 'object') ? e : (e.message || e);
       code = e.statusCode || message.statusCode || 400;
+
+      // Log only from logStatus up (default 500): 4xx are expected business
+      // answers, and morgan already logs them with the full URL.
+      // File: app/config/express/vsr.js
+      const {
+        logStatus = 500
+      } = app.config?.express?.vsr || {};
+
+      if (code >= logStatus) {
+        console.error(`[VSR] ${req.method} ${req.originalUrl || req.url} ${code}`, e);
+      }
 
       // Output
       output.success = false;
