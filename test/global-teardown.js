@@ -22,4 +22,6 @@ module.exports = async function globalTeardown() {
   killServer('secured');
   killServer('prod');
   killServer('prod-hbs');
+  killServer('mongo-a');
+  killServer('mongo-b');
 };

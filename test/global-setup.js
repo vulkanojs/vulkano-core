@@ -11,6 +11,8 @@ const TEST_PORT_HBS = process.env.TEST_PORT_HBS || 9879;
 const TEST_PORT_SECURED = process.env.TEST_PORT_SECURED || 9881;
 const TEST_PORT_PROD = process.env.TEST_PORT_PROD || 9883;
 const TEST_PORT_PROD_HBS = process.env.TEST_PORT_PROD_HBS || 9885;
+const TEST_PORT_MONGO_A = process.env.TEST_PORT_MONGO_A || 9891;
+const TEST_PORT_MONGO_B = process.env.TEST_PORT_MONGO_B || 9893;
 const TEST_DB_URI = process.env.TEST_DB_URI;
 
 function pidFile(name) {
@@ -94,6 +96,16 @@ module.exports = async function globalSetup() {
       NODE_ENV: 'production',
       VIEW_ENGINE: 'hbs',
       TEST_PORT: String(TEST_PORT_PROD_HBS)
+    }),
+    // Two nodes sharing the @socket.io/mongo-adapter collection — an event
+    // emitted on one node must reach clients connected to the other.
+    spawnFixtureServer('mongo-a', {
+      TEST_SOCKETS_ADAPTER: 'mongodb',
+      TEST_PORT: String(TEST_PORT_MONGO_A)
+    }),
+    spawnFixtureServer('mongo-b', {
+      TEST_SOCKETS_ADAPTER: 'mongodb',
+      TEST_PORT: String(TEST_PORT_MONGO_B)
     })
   ]);
 
@@ -102,5 +114,7 @@ module.exports = async function globalSetup() {
   process.env.TEST_SERVER_SECURED_URL = `http://localhost:${TEST_PORT_SECURED}`;
   process.env.TEST_SERVER_PROD_URL = `http://localhost:${TEST_PORT_PROD}`;
   process.env.TEST_SERVER_PROD_HBS_URL = `http://localhost:${TEST_PORT_PROD_HBS}`;
+  process.env.TEST_SERVER_MONGO_A_URL = `http://localhost:${TEST_PORT_MONGO_A}`;
+  process.env.TEST_SERVER_MONGO_B_URL = `http://localhost:${TEST_PORT_MONGO_B}`;
 
 };

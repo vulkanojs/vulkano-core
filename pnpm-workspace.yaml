@@ -3,15 +3,7 @@ allowBuilds:
   fsevents: set this to true or false
   unrs-resolver: true
 catalog:
-  vite-plus: ^1.4.0
-overrides:
-  # Safety floor for the real "vite" package pnpm auto-installs to satisfy
-  # @voidzero-dev/vite-plus-test / @vitest/mocker's peerDependency (they
-  # require actual vite, not the vite-plus-core alias). Keeps it above the
-  # server.fs.deny bypass (GHSA-v6wh-96g9-6wx3, fixed in 8.0.16) and the
-  # server.fs.allow / launch-editor advisories (GHSA-rq7h-c2jc-7f22 et al.), fixed in 8.1.6.
-  "@vitest/mocker>vite": ^8.1.6
-  "@voidzero-dev/vite-plus-test>vite": ^8.1.6
+  vite-plus: ^1.10.0
 peerDependencyRules:
   allowAny:
     - vite
@@ -19,3 +11,12 @@ peerDependencyRules:
   allowedVersions:
     vite: "*"
     vitest: "*"
+overrides:
+  # jest 30.5 (dev only) still pulls vulnerable glob/minimatch through
+  # jest-config / @jest/reporters (glob 13.0.7) and
+  # babel-plugin-istanbul>test-exclude (glob 10). glob 14.0.6+ (minimatch
+  # 11.0.8+) fixes GHSA-qxr8-q827-836c, GHSA-3g3m-2fjr-6pw4,
+  # GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4.
+  # Drop once jest ships patched ranges (or after the move to vp test).
+  "glob@>=10 <14.0.6": ^14.0.6
+  "minimatch@>=7 <11.0.8": ^11.0.8

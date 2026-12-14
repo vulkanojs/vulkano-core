@@ -10,7 +10,8 @@ module.exports = {
   enabled: true,
 
   // Socket IO Adapter (redis|mongodb|memory)
-  adapter: 'memory',
+  // TEST_SOCKETS_ADAPTER lets global-setup spawn multi-node variants
+  adapter: process.env.TEST_SOCKETS_ADAPTER || 'memory',
 
   // Socket configuration
   config: {

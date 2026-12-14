@@ -89,7 +89,7 @@ function splitRedisAdapterConfig(config, env = process.env) {
 
   const { key, requestsTimeout, options, ...client } = config || {};
 
-  const adapterOptions = { ...(options || {}) };
+  const adapterOptions = { ...options };
 
   const adapterKey = String(env.SOCKETS_REDIS_KEY || key || adapterOptions.key || '').trim();
   const adapterTimeout = Number(

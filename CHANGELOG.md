@@ -4,6 +4,52 @@ All notable changes to `@vulkano/core` are documented here.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-14
+
+### Changed
+- **`res.vsr()` error logging.** It logged `ERROR PATH <path>` (stdout) for every rejected
+  response, 4xx included, and the error itself only outside production, so a production 5xx left
+  no message or stack. Now it logs from `logStatus` up (default `500`) to stderr, in every
+  environment, as `[VSR] <METHOD> <originalUrl> <status>` followed by the error. 4xx answers are
+  no longer logged by `vsr`: morgan already logs them with the full URL. Set
+  `app/config/express/vsr.js` → `{ logStatus: 400 }` to log every error response again, or
+  `Infinity` to log none (`examples/config/express/vsr.js`). Covered by
+  `test/unit/responses/vsr.test.js`.
+- **`helmet` 9** (was 8). Invalid options now throw at startup instead of warning: a
+  `Referrer-Policy` of `''`, an HSTS `max-age` over ~100 years, or a CSP directive value that is
+  not a string, an array or a `Set`. Core's defaults are unaffected; check
+  `app/config/express/helmet.js` if it sets any of these.
+- **`i18next` 27** (was 26). Core already sets `lng`/`fallbackLng: 'en'`, so lookups don't
+  change. Visible to apps: interpolated values no longer escape `/` (`image/svg`, not
+  `image&#x2F;svg`; `& < > " '` are still escaped), an empty translation (`''`) now falls back to
+  `en` instead of rendering blank, and language codes without a region are lower-cased
+  (`'EN'` → `'en'`). See the
+  [i18next migration guide](https://www.i18next.com/misc/migration-guide#v26.x.x-to-v27.0.0).
+
+### Security
+- **Dependency advisories.** `pnpm audit` reports none (prod and dev).
+  - `express-handlebars` `^9.0.6` (`glob@^14.0.6`, GHSA-qxr8-q827-836c / GHSA-c6wh-w8c3-cv3g).
+    Not 10.x: it requires Node 26 and only bumps `glob` to 15.
+  - Lockfile refresh inside existing ranges: `mongodb@7.10.0` under
+    `@socket.io/mongo-adapter` (was 7.7.0, critical/high advisories fixed in 7.8.0/7.9.0),
+    `engine.io@6.6.13` and `ws@8.23.2` under `socket.io`, `minimatch@11.0.13`.
+  - Dev only: `vite-plus` `^1.10.0` (GHSA-p4f5-76q4-ffq7, RCE in the dev server, fixed in
+    1.5.1). The `vite` overrides are gone: vite-plus 1.10 resolves `vite` to
+    `@voidzero-dev/vite-plus-core`, so no real `vite` is installed. New overrides
+    `glob@>=10 <14.0.6` → `^14.0.6` and `minimatch@>=7 <11.0.8` → `^11.0.8` for what jest 30.5
+    still pulls in (`cross-spawn` resolves to 7.1.2 without one).
+  - Minor/patch: `cron` 4.4.2, `dotenv` 18.0.10, `express-rate-limit` 8.7.6,
+    `express-useragent` 2.2.6, `jwt-simple` 0.6.1 (deprecated upstream), `mongoose` 9.13.4,
+    `redis` 6.4.0, `socket.io-adapter` 2.5.9, `undici` 8.14.1.
+
+### Tests
+- `test/integration/sockets-mongo-adapter.test.js` — two fixture servers (`mongo-a`,
+  `mongo-b`, `TEST_SOCKETS_ADAPTER=mongodb`) share the `@socket.io/mongo-adapter` collection; an
+  `io.emit()` on one node must reach a client on the other, both ways. Fails with the `memory`
+  adapter.
+
+## [2.2.0 – 2.3.2]
+
 ### Added
 - **Socket.io Redis adapter options.** `app/config/sockets/adapters/redis.js` now reaches
   `@socket.io/redis-adapter`: `key` and `requestsTimeout` (or `SOCKETS_REDIS_KEY` /

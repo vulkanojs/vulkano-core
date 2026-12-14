@@ -7,6 +7,8 @@ module.exports = {
   // 'chat:message': 'sockets.ChatController.save',
   // 'chat:history': 'sockets.ChatController.get'
 
-  'echo': 'sockets.EchoController.echo'
+  'echo': 'sockets.EchoController.echo',
+
+  'broadcast': 'sockets.EchoController.broadcast'
 
 };

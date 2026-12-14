@@ -44,8 +44,11 @@ describe('i18n', () => {
     global.app = { config: {} };
     const i18n = require('../../../libs/i18n');
 
+    // i18next 27+ no longer escapes "/" (still escapes & < > " ')
     expect(i18n.t('upload.invalidMimeType', { mimetype: 'image/svg' }))
-      .toBe('The MIME type of the selected file is not allowed: image&#x2F;svg');
+      .toBe('The MIME type of the selected file is not allowed: image/svg');
+    expect(i18n.t('upload.invalidMimeType', { mimetype: '<svg>' }))
+      .toBe('The MIME type of the selected file is not allowed: &lt;svg&gt;');
   });
 
 });
